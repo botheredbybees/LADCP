@@ -1,11 +1,11 @@
 # tests/integration/test_ctd_p16n_cast003.py
 """Integration tests for CTD loading against P16N cast 003.
 
-Requires TEST_DATA_DIR env var pointing to a directory containing:
+Requires the test-data directory ($TEST_DATA_DIR, default <repo>/test_data)
+to contain:
   2015_P16N/003_01.cnv   — CTD time-series (binary SBE format)
   2015_P16N/003DL000.000  — Downlooker PD0 binary
 """
-import os
 from pathlib import Path
 
 import numpy as np
@@ -13,14 +13,6 @@ import pytest
 
 from ladcp.ingestion.ctd import CTDTimeSeries, assign_bin_depths, load_ctd
 from ladcp.ingestion.rdi import load_rdi
-
-
-@pytest.fixture
-def test_data_dir() -> Path:
-    path = Path(os.environ.get("TEST_DATA_DIR", "test_data"))
-    if not path.exists():
-        pytest.skip("TEST_DATA_DIR not populated — see test_data/sources.md")
-    return path
 
 
 @pytest.fixture

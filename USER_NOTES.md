@@ -138,9 +138,12 @@ print(f"Ensembles with bottom track: {np.isfinite(d.btrack_range_m).mean():.0%}"
 ## Running Tests
 
 ```bash
-uv run python -m pytest                              # unit tests only
-TEST_DATA_DIR=test_data uv run python -m pytest      # + integration tests (requires raw files)
+scripts/fetch-test-data.sh          # optional: public reference NetCDFs into test_data/
+uv run python -m pytest             # tests whose data is missing are skipped
 ```
+
+Test data comes from `$TEST_DATA_DIR`, defaulting to the repo's `test_data/`. See the
+"Running Tests" section of `README.md` for which files are fetched automatically.
 
 `uv run pytest` (without `python -m`) fails on some machines with a broken entry-point shim.
 

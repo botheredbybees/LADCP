@@ -5,11 +5,11 @@ Checks that write_ladcp_nc() produces every variable that appears in
 because the S4P raw PD0 files are not present; see test_inverse_*.py
 tests for value-level validation once raw data is available.
 
-Requires TEST_DATA_DIR env var pointing to a directory containing 2018_S4P/.
+Requires the test-data directory ($TEST_DATA_DIR, default <repo>/test_data)
+to contain 2018_S4P/.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import netCDF4
@@ -22,14 +22,8 @@ from ladcp.solution.inverse import InverseResult
 
 
 @pytest.fixture(scope="module")
-def s4p_dir() -> Path:
-    env = os.environ.get("TEST_DATA_DIR", "")
-    if not env:
-        pytest.skip("TEST_DATA_DIR not set")
-    p = Path(env) / "2018_S4P"
-    if not p.exists():
-        pytest.skip(f"2018_S4P directory not found at {p}")
-    return p
+def s4p_dir(require_data) -> Path:
+    return require_data("2018_S4P")
 
 
 @pytest.fixture(scope="module")

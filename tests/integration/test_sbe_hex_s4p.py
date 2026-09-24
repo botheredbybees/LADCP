@@ -1,14 +1,13 @@
 """Integration test: SBE hex decoder vs S4P cast 001 CTD data.
 
-Requires TEST_DATA_DIR env var pointing to a directory containing 2018_S4P/.
-Defaults to 'test_data' (the repo's bundled data directory).
+Requires the test-data directory ($TEST_DATA_DIR, default <repo>/test_data)
+to contain 2018_S4P/.
 
 Run:
     uv run pytest tests/integration/test_sbe_hex_s4p.py -v -m integration
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import numpy as np
@@ -18,12 +17,8 @@ from ladcp.ingestion.sbe_hex import load_sbe_hex
 
 
 @pytest.fixture(scope="module")
-def s4p_dir() -> Path:
-    env = os.environ.get("TEST_DATA_DIR", "test_data")
-    p = Path(env) / "2018_S4P"
-    if not p.exists():
-        pytest.skip(f"2018_S4P not found at {p}")
-    return p
+def s4p_dir(require_data) -> Path:
+    return require_data("2018_S4P")
 
 
 @pytest.fixture(scope="module")

@@ -78,15 +78,20 @@ print(f"Profile depth range: {result.z.min():.0f}–{result.z.max():.0f} m")
 ## Running Tests
 
 ```bash
-uv run python -m pytest                          # unit tests only (no data files needed)
-TEST_DATA_DIR=test_data uv run python -m pytest  # + integration tests against real PD0 files
+scripts/fetch-test-data.sh        # optional: ~30 MB of public reference NetCDFs into test_data/
+uv run python -m pytest           # unit tests + whatever integration tests have their data
 ```
 
 **Note:** `uv run pytest` (without `python -m`) fails on some machines with a broken
 entry-point shim — use the `python -m pytest` form above.
 
-Integration tests require raw PD0, CTD, and reference NetCDF files for P16N, I7N, and
-A16N. See `test_data/sources.md` for data provenance.
+Integration tests read from `$TEST_DATA_DIR`, defaulting to the repo's `test_data/`
+(independent of the working directory). The data is large and gitignored; any test whose
+file is missing is **skipped** with a message naming the file. `scripts/fetch-test-data.sh`
+downloads the processed LDEO_IX reference NetCDFs (UH SOEST GO-SHIP LADCP site);
+`--raw` also fetches I7N cast 002 raw PD0 from NCEI. The P16N/S4P raw PD0, CTD and
+SADCP files must be downloaded by hand from NCEI — see the script header and
+`test_data/sources.md`.
 
 ## Documentation
 

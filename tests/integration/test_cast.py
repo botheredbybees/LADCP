@@ -4,21 +4,24 @@ import pytest
 import xarray as xr
 
 
-@pytest.mark.integration
-def test_reference_netcdf_loads(test_data_dir):
-    """Reference LDEO_IX output for cast 002 is readable and has data."""
-    nc_path = test_data_dir / "data" / "002.nc"
-    assert nc_path.exists(), f"Reference NetCDF not found at {nc_path}"
+@pytest.fixture
+def ref_nc(require_data):
+    """I7N cast 002 LDEO_IX reference NetCDF (skips if not fetched)."""
+    return require_data("data/002.nc")
 
-    ds = xr.open_dataset(nc_path)
+
+@pytest.mark.integration
+def test_reference_netcdf_loads(ref_nc):
+    """Reference LDEO_IX output for cast 002 is readable and has data."""
+    ds = xr.open_dataset(ref_nc)
     assert len(ds.data_vars) > 0, "NetCDF has no data variables"
     ds.close()
 
 
 @pytest.mark.integration
-def test_reference_netcdf_has_velocity(test_data_dir):
+def test_reference_netcdf_has_velocity(ref_nc):
     """Reference NetCDF contains at least one velocity variable."""
-    ds = xr.open_dataset(test_data_dir / "data" / "002.nc")
+    ds = xr.open_dataset(ref_nc)
     vel_vars = [
         v
         for v in ds.data_vars
@@ -31,9 +34,9 @@ def test_reference_netcdf_has_velocity(test_data_dir):
 
 
 @pytest.mark.integration
-def test_reference_cast_depth(test_data_dir):
+def test_reference_cast_depth(ref_nc):
     """Cast 002 reaches approximately 4892 m (within 50 m tolerance)."""
-    ds = xr.open_dataset(test_data_dir / "data" / "002.nc")
+    ds = xr.open_dataset(ref_nc)
     # depth coordinate may be named 'depth', 'z', 'pressure', or similar
     depth_coords = [
         c

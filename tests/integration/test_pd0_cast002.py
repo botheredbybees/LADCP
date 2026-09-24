@@ -7,19 +7,13 @@ from ladcp.ingestion.rdi import load_rdi
 
 
 @pytest.fixture
-def dl_path(test_data_dir):
-    p = test_data_dir / "raw" / "002DL000.000"
-    if not p.exists():
-        pytest.skip(f"Downlooker PD0 not found at {p}. Run Task 1 first.")
-    return p
+def dl_path(require_data):
+    return require_data("raw/002DL000.000")
 
 
 @pytest.fixture
-def ul_path(test_data_dir):
-    p = test_data_dir / "raw" / "002UL000.000"
-    if not p.exists():
-        pytest.skip(f"Uplooker PD0 not found at {p}. Run Task 1 first.")
-    return p
+def ul_path(require_data):
+    return require_data("raw/002UL000.000")
 
 
 @pytest.mark.integration

@@ -321,13 +321,17 @@ Tests live in `tests/`. Three levels of confidence:
 
 **Unit tests** (`tests/test_pd0_parser.py`, `tests/test_inverse.py`, etc.) — no external files needed. Run in CI unconditionally.
 
-**Integration tests** (`tests/integration/`) — real instrument files. Gated by `TEST_DATA_DIR` env var.
+**Integration tests** (`tests/integration/`) — real instrument files, read from `$TEST_DATA_DIR`
+(default: `<repo>/test_data`). Use the `require_data("relative/path")` fixture from
+`tests/conftest.py` so a missing file skips the test with a pointer to
+`scripts/fetch-test-data.sh` instead of failing.
 - `test_pd0_p16n_cast003.py` — P16N cast 003 file integrity and header checks
 - `test_inverse_p16n_cast003.py` — full pipeline vs LDEO reference (263 tests total repo-wide with `TEST_DATA_DIR` set: 255 passed, 8 skipped, 0 xfail — the u/v RMSE checks are hard assertions since 2026-07-11)
 
 Run with:
 ```bash
-TEST_DATA_DIR=test_data uv run python -m pytest
+scripts/fetch-test-data.sh   # public processed reference NetCDFs; raw files: see script header
+uv run python -m pytest
 ```
 **Note:** `uv run pytest` (without `python -m`) fails on this machine with a broken
 entry-point shim — always use the `python -m pytest` form above.

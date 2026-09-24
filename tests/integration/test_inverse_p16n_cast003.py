@@ -1,6 +1,7 @@
 """Integration test: inverse solver vs P16N cast 003 LDEO_IX reference.
 
-Requires TEST_DATA_DIR env var pointing to a directory containing a
+Requires the test-data directory ($TEST_DATA_DIR, default <repo>/test_data)
+to contain a
 2015_P16N/ subdirectory with:
   003DL000.000   — Downlooker PD0 binary (beam coordinates, EX byte 0x04)
   003UL000.000   — Uplooker PD0 binary (beam coordinates, EX byte 0x04)
@@ -11,7 +12,6 @@ Data source: NCEI archive 0221195 (2015_P16N GO-SHIP cruise).
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import netCDF4
@@ -47,50 +47,45 @@ DROT_DEG = 12.318441  # magnetic declination East (NOAA WMM, P16N 2015 station)
 
 
 @pytest.fixture(scope="module")
-def test_data_dir() -> Path:
-    env = os.environ.get("TEST_DATA_DIR", "")
-    if not env:
-        pytest.skip("TEST_DATA_DIR not set — see test_data/sources.md")
-    path = Path(env) / "2015_P16N"
-    if not path.exists():
-        pytest.skip(f"2015_P16N directory not found at {path}")
-    return path
+def p16n_dir(require_data) -> Path:
+    """This module's data directory: <test data>/2015_P16N/."""
+    return require_data("2015_P16N")
 
 
 @pytest.fixture(scope="module")
-def dl_path(test_data_dir: Path) -> Path:
-    p = test_data_dir / "003DL000.000"
+def dl_path(p16n_dir: Path) -> Path:
+    p = p16n_dir / "003DL000.000"
     if not p.exists():
         pytest.skip(f"DL PD0 file not found: {p}")
     return p
 
 
 @pytest.fixture(scope="module")
-def ul_path(test_data_dir: Path) -> Path:
-    p = test_data_dir / "003UL000.000"
+def ul_path(p16n_dir: Path) -> Path:
+    p = p16n_dir / "003UL000.000"
     if not p.exists():
         pytest.skip(f"UL PD0 file not found: {p}")
     return p
 
 
 @pytest.fixture(scope="module")
-def cnv_path(test_data_dir: Path) -> Path:
-    p = test_data_dir / "003_01.cnv"
+def cnv_path(p16n_dir: Path) -> Path:
+    p = p16n_dir / "003_01.cnv"
     if not p.exists():
         pytest.skip(f"CTD file not found: {p}")
     return p
 
 
 @pytest.fixture(scope="module")
-def ref_path(test_data_dir: Path) -> Path:
-    p = test_data_dir / "003.nc"
+def ref_path(p16n_dir: Path) -> Path:
+    p = p16n_dir / "003.nc"
     if not p.exists():
         pytest.skip(f"Reference NetCDF not found: {p}")
     return p
 
 
 @pytest.fixture(scope="module")
-def inverse_result(dl_path: Path, ul_path: Path, cnv_path: Path, ref_path: Path, test_data_dir: Path) -> InverseResult:
+def inverse_result(dl_path: Path, ul_path: Path, cnv_path: Path, ref_path: Path, p16n_dir: Path) -> InverseResult:
     """Run full pipeline on P16N cast 003 raw data (DL + UL combined)."""
     from ladcp.ingestion.ctd import compute_ship_velocity
 
@@ -221,7 +216,7 @@ def inverse_result(dl_path: Path, ul_path: Path, cnv_path: Path, ref_path: Path,
             u_ship, v_ship = None, None
 
     # --- SADCP (optional) ---
-    sadcp_path = test_data_dir / "sadcp_003.npz"
+    sadcp_path = p16n_dir / "sadcp_003.npz"
     if sadcp_path.exists():
         npz = np.load(sadcp_path)
         sadcp_z, sadcp_u, sadcp_v, sadcp_err = npz["z"], npz["u"], npz["v"], npz["err"]

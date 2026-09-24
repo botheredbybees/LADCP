@@ -1,6 +1,7 @@
 """Integration test: SADCP loader vs S4P cast 001 reference.
 
-Requires TEST_DATA_DIR env var pointing to a directory containing 2018_S4P/.
+Requires the test-data directory ($TEST_DATA_DIR, default <repo>/test_data)
+to contain 2018_S4P/.
 
 Note: the reference 001.nc embeds u_sadcp/v_sadcp extracted from SADCP.mat
 (a different product from os75nb_short.nc).  We compare mean absolute difference
@@ -8,7 +9,6 @@ rather than exact equality; tolerance 0.10 m/s.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import netCDF4
@@ -19,14 +19,8 @@ from ladcp.ingestion.sadcp import SADCPProfile, load_sadcp_nc
 
 
 @pytest.fixture(scope="module")
-def s4p_dir() -> Path:
-    env = os.environ.get("TEST_DATA_DIR", "")
-    if not env:
-        pytest.skip("TEST_DATA_DIR not set — see test_data/sources.md")
-    p = Path(env) / "2018_S4P"
-    if not p.exists():
-        pytest.skip(f"2018_S4P directory not found at {p}")
-    return p
+def s4p_dir(require_data) -> Path:
+    return require_data("2018_S4P")
 
 
 @pytest.fixture(scope="module")
