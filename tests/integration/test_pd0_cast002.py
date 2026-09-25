@@ -26,9 +26,14 @@ def test_dl_loads(dl_path):
 
 @pytest.mark.integration
 def test_dl_ensemble_count(dl_path):
-    """Downlooker has expected number of ensembles (~600 for cast 002)."""
+    """Downlooker has the expected number of raw ensembles for cast 002.
+
+    The NCEI file holds 9976 pings over ~4.0 h (~1.45 s ping interval).
+    (The reference 002.nc has 943 time steps, but those are averaged
+    super-ensembles, not raw pings.)
+    """
     d = load_rdi(dl_path)
-    assert 400 < d.nens < 1200, f"Unexpected ensemble count: {d.nens}"
+    assert 9000 < d.nens < 11000, f"Unexpected ensemble count: {d.nens}"
 
 
 @pytest.mark.integration
@@ -50,10 +55,16 @@ def test_dl_heading_in_range(dl_path):
 
 @pytest.mark.integration
 def test_dl_velocity_finite_fraction(dl_path):
-    """At least 50% of velocity data is finite (not NaN)."""
+    """At least 3 of the 4 beams are >50% finite (enough for 3-beam solutions).
+
+    Cast 002 is recorded in beam coordinates, so u/v/w/e are beams 1-4.
+    Beam 1 of this downlooker is weak (mean correlation ~23 vs ~73 on
+    beams 2-4) and is only ~9% finite; beams 2-4 are ~55% finite.
+    """
     d = load_rdi(dl_path)
-    frac = np.isfinite(d.u).mean()
-    assert frac > 0.5, f"Too many NaN velocities: {frac:.1%} finite"
+    fracs = [float(np.isfinite(b).mean()) for b in (d.u, d.v, d.w, d.e)]
+    good = sum(f > 0.5 for f in fracs)
+    assert good >= 3, f"Too many NaN velocities per beam: {fracs}"
 
 
 @pytest.mark.integration
