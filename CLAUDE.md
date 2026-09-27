@@ -5,7 +5,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project status
 
 **In active development; scientific core validated.** The `src/ladcp/` package has
-263 tests (255 passed / 8 skipped with `TEST_DATA_DIR` set).
+264 tests (256 passed / 8 skipped with `TEST_DATA_DIR` set) as of the
+2026-07-17 lstsq fix below (which added one regression test) — see
+`docs/HANDOVER.md` for the exact count if this drifts further.
 
 Completed layers: ingestion (PD0 binary, CTD SBE ASCII/binary, SBE hex time-series,
 UH/CLIVAR CTD time-series, SADCP NetCDF), coordinate transforms (beam→earth with
@@ -86,6 +88,34 @@ The primary software used for GO-SHIP processing. Key files:
 - `docs/legacy/ADCPtools/` — MATLAB coordinate transform library (apaloczy). The `janus5beam2earth` function signature and its `Gimbaled` / `Binmap` options are the authoritative reference for the Python transform layer.
 - `docs/legacy/ladcp/` — IFM-GEOMAR/LDEO MATLAB LADCP Processing v10.16.2 (Krahmann et al.).
 - `docs/legacy/LADCP_processing.md` — Real-world cruise report (P02E) describing acquisition commands.
+
+## Octave differential-testing harness (`octave_harness/`)
+
+Runs the real LDEO_IX MATLAB code under actual GNU Octave to differentially
+test the Python pipeline's per-stage output — distinct from `docs/legacy/`
+(untouched, read-only original source used just for reading algorithm
+logic). It holds its own patched copy of `ldeo_ix/` (patches listed in
+`octave_harness/PATCHES.md`), Octave plotting stubs (`octave_harness/
+stubs/`), and Python diagnostic/comparison scripts (`diff_ingestion.py`,
+`diff_stages.py`, `solver_only.py`, `formation_only.py`, various `diag_*.py`
+files). See `octave_harness/REPORT.md` for the findings and
+`docs/history/CONTINUATION_PLAN.md` for the original design.
+
+**This harness's `ldeo_ix/` + `stubs/` patch set was later spun out into a
+separate sibling repo, `LDEO_IX_Octave`** (`../LDEO_IX_Octave/`), packaged
+as a standalone, general-purpose Docker image for running LDEO_IX under
+Octave — not tied to this project's validation workflow. The diagnostic/
+comparison scripts here were deliberately *not* carried over there; that
+repo is packaging-only, this one is the differential-testing tool.
+
+**The two patched `ldeo_ix/` copies have already diverged, and nothing
+keeps them in sync.** Confirmed 2026-09-10: `LDEO_IX_Octave/CHANGES.md`
+fixed a real `loadrdi.m` dead-instrument-check bug (the down/up-looker
+checks tested `dru` twice and never `drv`, around lines 478 and 500) that
+is still present, unfixed, in this repo's `octave_harness/ldeo_ix/loadrdi.m`.
+If you find or
+fix a MATLAB/Octave-compatibility bug in one copy, check whether the other
+needs the same fix — don't assume they match.
 
 ## Test data (`test_data/`)
 
